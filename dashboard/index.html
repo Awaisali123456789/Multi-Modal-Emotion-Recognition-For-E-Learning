@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Real-time multi-modal emotion recognition dashboard for e-learning sessions">
+    <title>Emotion Recognition — Teacher Dashboard</title>
+
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <!-- Socket.IO -->
+    <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.5/dist/socket.io.min.js"></script>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <!-- ─── Navbar ─────────────────────────────────────────────────────── -->
+    <nav class="navbar navbar-expand-lg border-bottom border-secondary-subtle sticky-top bg-body">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="#">
+                <span class="brand-icon">🧠</span>
+                <span>EmotionSense</span>
+                <span class="badge bg-success-subtle text-success-emphasis rounded-pill ms-2 small">LIVE</span>
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <span id="meetingBadge" class="badge bg-body-secondary text-body-secondary" style="display: none;">
+                    <i class="bi bi-camera-video me-1"></i>
+                    <span id="meetingBadgeText">No Meeting</span>
+                </span>
+                <span id="sessionTimer" class="text-body-secondary small">
+                    <i class="bi bi-clock me-1"></i>00:00:00
+                </span>
+                <span id="connectionStatus" class="badge bg-danger-subtle text-danger-emphasis">
+                    <i class="bi bi-wifi-off me-1"></i>Disconnected
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ─── Main Content ───────────────────────────────────────────────── -->
+    <div class="container-fluid px-4 py-4">
+
+        <!-- Row 1: Unified Emotion + Modality Cards -->
+        <div class="row g-4 mb-4">
+
+            <!-- Live Webcam Feed -->
+            <div class="col-lg-3 col-md-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div
+                        class="card-header bg-transparent border-bottom border-secondary-subtle d-flex align-items-center gap-2 py-2">
+                        <i class="bi bi-camera-video text-danger"></i>
+                        <span class="fw-semibold small">Live Camera</span>
+                        <div class="ms-auto d-flex align-items-center gap-2">
+                            <select id="cameraSelect" class="form-select form-select-sm"
+                                style="width: auto; font-size: 0.75rem; padding: 2px 24px 2px 8px;">
+                                <option value="0">Camera 0</option>
+                            </select>
+                            <span class="badge bg-danger-subtle text-danger-emphasis rounded-pill small">REC</span>
+                        </div>
+                    </div>
+                    <div class="card-body p-0 d-flex align-items-center justify-content-center"
+                        style="min-height: 200px; background: #000;">
+                        <img id="webcamFeed" src="/video_feed" alt="Webcam Feed" class="w-100 h-100"
+                            style="object-fit: cover; border-radius: 0 0 0.75rem 0.75rem;"
+                            onerror="this.style.display='none'; document.getElementById('webcamPlaceholder').style.display='flex';">
+                        <div id="webcamPlaceholder" class="text-center text-body-secondary p-3" style="display: none;">
+                            <i class="bi bi-camera-video-off fs-1 d-block mb-2"></i>
+                            <span class="small">Camera not available</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unified Emotion -- Hero Card -->
+            <div class="col-lg-3 col-md-6">
+                <div class="card h-100 border-0 shadow-sm unified-card">
+                    <div class="card-body text-center py-4">
+                        <div class="small text-uppercase text-body-secondary fw-semibold mb-2 tracking-wide">Unified
+                            Emotion</div>
+                        <div id="unifiedEmoji" class="display-1 mb-2">&#128528;</div>
+                        <h2 id="unifiedEmotion" class="fw-bold text-capitalize mb-1">Neutral</h2>
+                        <div class="d-flex justify-content-center align-items-center gap-2 mb-3">
+                            <div class="progress flex-grow-1" style="height: 8px; max-width: 200px;">
+                                <div id="unifiedConfidenceBar" class="progress-bar" role="progressbar"
+                                    style="width: 50%"></div>
+                            </div>
+                            <span id="unifiedConfidence" class="fw-semibold small">50%</span>
+                        </div>
+                        <span class="badge bg-body-secondary text-body-secondary">
+                            <i class="bi bi-layers me-1"></i>4-Modality Fusion
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Face Emotion Card -->
+            <div class="col-lg col-md-6">
+                <div class="card h-100 border-0 shadow-sm modality-card">
+                    <div class="card-body text-center py-4">
+                        <div class="modality-icon mb-2"><i class="bi bi-emoji-smile"></i></div>
+                        <div class="small text-uppercase text-body-secondary fw-semibold mb-2">Face</div>
+                        <h5 id="faceEmotion" class="fw-bold text-capitalize mb-1">—</h5>
+                        <div class="progress mb-2" style="height: 5px;">
+                            <div id="faceConfBar" class="progress-bar bg-info" style="width: 0%"></div>
+                        </div>
+                        <span id="faceConf" class="text-body-secondary small">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Eye Tracking Card -->
+            <div class="col-lg col-md-6">
+                <div class="card h-100 border-0 shadow-sm modality-card">
+                    <div class="card-body text-center py-4">
+                        <div class="modality-icon mb-2"><i class="bi bi-eye"></i></div>
+                        <div class="small text-uppercase text-body-secondary fw-semibold mb-2">Eye Tracking</div>
+                        <h5 id="eyeAttention" class="fw-bold text-capitalize mb-1">—</h5>
+                        <div class="progress mb-2" style="height: 5px;">
+                            <div id="eyeConfBar" class="progress-bar bg-warning" style="width: 0%"></div>
+                        </div>
+                        <span id="eyeConf" class="text-body-secondary small">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Voice Card -->
+            <div class="col-lg col-md-6">
+                <div class="card h-100 border-0 shadow-sm modality-card">
+                    <div class="card-body text-center py-4">
+                        <div class="modality-icon mb-2"><i class="bi bi-mic"></i></div>
+                        <div class="small text-uppercase text-body-secondary fw-semibold mb-2">Voice</div>
+                        <h5 id="voiceEmotion" class="fw-bold text-capitalize mb-1">—</h5>
+                        <div class="progress mb-2" style="height: 5px;">
+                            <div id="voiceConfBar" class="progress-bar bg-success" style="width: 0%"></div>
+                        </div>
+                        <span id="voiceConf" class="text-body-secondary small">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Text Card -->
+            <div class="col-lg col-md-6">
+                <div class="card h-100 border-0 shadow-sm modality-card">
+                    <div class="card-body text-center py-4">
+                        <div class="modality-icon mb-2"><i class="bi bi-chat-text"></i></div>
+                        <div class="small text-uppercase text-body-secondary fw-semibold mb-2">Text</div>
+                        <h5 id="textEmotion" class="fw-bold text-capitalize mb-1">—</h5>
+                        <div class="progress mb-2" style="height: 5px;">
+                            <div id="textConfBar" class="progress-bar bg-danger" style="width: 0%"></div>
+                        </div>
+                        <span id="textConf" class="text-body-secondary small">—</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 2: Meeting Status (shown when in meeting) -->
+        <div id="meetingRow" class="row g-4 mb-4" style="display: none;">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm meeting-card">
+                    <div class="card-body d-flex align-items-center gap-4 py-3 px-4">
+                        <div class="meeting-platform-icon" id="meetingPlatformIcon">
+                            <i class="bi bi-camera-video-fill fs-3"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="fw-bold" id="meetingPlatformName">Google Meet</span>
+                                <span class="badge bg-success-subtle text-success-emphasis rounded-pill small">
+                                    <span class="meeting-live-dot"></span>
+                                    LIVE
+                                </span>
+                            </div>
+                            <div class="text-body-secondary small" id="meetingUrl">—</div>
+                        </div>
+                        <div class="text-end">
+                            <div class="small text-body-secondary mb-1">Meeting Duration</div>
+                            <div class="fw-bold fs-5" id="meetingDuration">00:00:00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 3: Eye Tracking Detail + Session Summary -->
+        <div class="row g-4 mb-4">
+
+            <!-- Eye Tracking Detail Panel -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm h-100">
+                    <div
+                        class="card-header bg-transparent border-bottom border-secondary-subtle d-flex align-items-center gap-2">
+                        <i class="bi bi-eye text-warning"></i>
+                        <span class="fw-semibold">Eye Tracking Details</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="detail-metric">
+                                    <div class="small text-body-secondary mb-1">Gaze Direction</div>
+                                    <div id="gazeDirection" class="fw-bold fs-5 text-capitalize">—</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="detail-metric">
+                                    <div class="small text-body-secondary mb-1">Eye State</div>
+                                    <div id="eyeState" class="fw-bold fs-5 text-capitalize">—</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="detail-metric">
+                                    <div class="small text-body-secondary mb-1">Blink Rate</div>
+                                    <div class="d-flex align-items-baseline gap-1">
+                                        <span id="blinkRate" class="fw-bold fs-5">0</span>
+                                        <span class="text-body-secondary small">/min</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="detail-metric">
+                                    <div class="small text-body-secondary mb-1">Attention Level</div>
+                                    <div id="attentionLabel" class="fw-bold fs-5 text-capitalize">—</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Gaze Direction Visual -->
+                        <div class="mt-3 text-center">
+                            <div class="gaze-visual mx-auto">
+                                <div class="gaze-grid">
+                                    <div class="gaze-cell" data-dir="up" id="gazeUp">↑</div>
+                                    <div class="gaze-cell" data-dir="left" id="gazeLeft">←</div>
+                                    <div class="gaze-cell gaze-center" data-dir="center" id="gazeCenter">●</div>
+                                    <div class="gaze-cell" data-dir="right" id="gazeRight">→</div>
+                                    <div class="gaze-cell" data-dir="down" id="gazeDown">↓</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Session Summary (Emotion Distribution) -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm h-100">
+                    <div
+                        class="card-header bg-transparent border-bottom border-secondary-subtle d-flex align-items-center gap-2">
+                        <i class="bi bi-pie-chart text-primary"></i>
+                        <span class="fw-semibold">Session Emotion Distribution</span>
+                    </div>
+                    <div class="card-body">
+                        <!-- Engaged -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>😊 Engaged</span>
+                                <span id="distEngagedPct">0%</span>
+                            </div>
+                            <div class="progress" style="height: 10px;">
+                                <div id="distEngagedBar" class="progress-bar bg-success" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <!-- Neutral -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>😐 Neutral</span>
+                                <span id="distNeutralPct">0%</span>
+                            </div>
+                            <div class="progress" style="height: 10px;">
+                                <div id="distNeutralBar" class="progress-bar bg-secondary" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <!-- Confused -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>😕 Confused</span>
+                                <span id="distConfusedPct">0%</span>
+                            </div>
+                            <div class="progress" style="height: 10px;">
+                                <div id="distConfusedBar" class="progress-bar bg-warning" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <!-- Bored -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>😴 Bored</span>
+                                <span id="distBoredPct">0%</span>
+                            </div>
+                            <div class="progress" style="height: 10px;">
+                                <div id="distBoredBar" class="progress-bar bg-info" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <!-- Frustrated -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>😤 Frustrated</span>
+                                <span id="distFrustratedPct">0%</span>
+                            </div>
+                            <div class="progress" style="height: 10px;">
+                                <div id="distFrustratedBar" class="progress-bar bg-danger" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 3: Emotion Timeline Chart -->
+        <div class="row g-4 mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div
+                        class="card-header bg-transparent border-bottom border-secondary-subtle d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-graph-up text-primary"></i>
+                            <span class="fw-semibold">Emotion Timeline</span>
+                        </div>
+                        <span class="text-body-secondary small">Last 5 minutes</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container" style="position: relative; height: 280px;">
+                            <canvas id="timelineChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 5: Live Speech Transcript (Web Speech API) -->
+        <div class="row g-4 mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div
+                        class="card-header bg-transparent border-bottom border-secondary-subtle d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-chat-left-dots text-success"></i>
+                            <span class="fw-semibold">Live Speech Transcript</span>
+                            <span id="speechStatus" class="badge bg-body-secondary text-body-secondary small">Mic
+                                Off</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span id="transcriptCount" class="text-body-secondary small">0 segments</span>
+                            <button id="micToggle"
+                                class="btn btn-sm btn-outline-success d-flex align-items-center gap-1"
+                                title="Start speech recognition">
+                                <i class="bi bi-mic" id="micIcon"></i>
+                                <span id="micLabel">Start Mic</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Interim speech (what the browser is currently hearing) -->
+                        <div id="interimSpeech" class="interim-speech" style="display: none;">
+                            <i class="bi bi-soundwave me-1"></i>
+                            <span id="interimText">Listening…</span>
+                        </div>
+                        <div id="transcriptFeed" class="transcript-feed-enhanced">
+                            <div class="transcript-placeholder text-body-secondary small fst-italic text-center py-3">
+                                <i class="bi bi-mic fs-4 d-block mb-2 opacity-25"></i>
+                                Click "Start Mic" to begin speech recognition
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Dashboard JS -->
+    <script src="/static/app.js"></script>
+
+</body>
+
+</html>

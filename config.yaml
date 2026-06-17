@@ -1,0 +1,82 @@
+# ============================================================
+# Multi-Modal Emotion Recognition — Configuration
+# ============================================================
+
+# --- Webcam Settings ---
+# Index of the webcam device (0 = default camera)
+webcam_device_index: 0
+
+# How often to process a webcam frame for face analysis (seconds)
+frame_process_interval: 0.5
+
+# --- Eye Tracking Settings ---
+# Eye Aspect Ratio threshold — below this value counts as a blink / drowsy
+ear_threshold: 0.25
+
+# Minimum iris displacement ratio to register gaze direction (left/right/up/down)
+gaze_sensitivity: 0.15
+
+# Seconds of continuous eye closure to classify as "sleepy"
+sleepiness_threshold: 2
+
+# --- Audio / Voice Settings ---
+# Duration of each audio recording chunk in seconds
+audio_chunk_duration: 5
+
+# Overlap duration in seconds (prevents words being cut at chunk boundaries)
+audio_overlap_duration: 2
+
+# Minimum RMS energy to consider a chunk as containing speech
+vad_energy_threshold: 0.01
+
+# Whisper model size: tiny | base | small | medium
+# "base" provides good accuracy for transcripts while staying fast
+whisper_model_size: "base"
+
+# Set to true to use faster-whisper (CTranslate2) instead of openai-whisper
+# Runs ~4x faster on CPU with identical accuracy
+use_faster_whisper: false
+
+# --- Text Classification Settings ---
+# How often to batch-send accumulated transcripts to Pollinations API (seconds)
+text_batch_interval: 30
+
+# Keyword phrases that trigger an immediate API call (bypass batch timer)
+keyword_triggers:
+  - "I don't understand"
+  - "can you repeat"
+  - "I'm confused"
+  - "what does that mean"
+  - "I'm lost"
+  - "I don't get it"
+  - "this is hard"
+  - "too fast"
+
+# --- Fusion Engine Settings ---
+# Weights for each modality — must sum to 1.0
+fusion_weights:
+  face: 0.30
+  eye: 0.25
+  voice: 0.25
+  text: 0.20
+
+# How often the fusion engine produces a unified emotion output (seconds)
+fusion_interval: 1
+
+# --- Meeting Detection Settings ---
+# Maximum seconds without a heartbeat before meeting is considered ended
+meeting_heartbeat_timeout: 60
+
+# Supported meeting platforms (for display purposes)
+meeting_platforms:
+  - "Google Meet"
+  - "Zoom"
+  - "Microsoft Teams"
+
+# --- Dashboard & Server Settings ---
+# Port for the Flask server
+dashboard_port: 8000
+
+# --- Logging ---
+# Directory where session log files are saved
+session_log_directory: "logs"

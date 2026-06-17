@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmotionSense</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="popup-container">
+        <!-- Header -->
+        <div class="popup-header">
+            <div class="brand">
+                <span class="brand-icon">🧠</span>
+                <span class="brand-name">EmotionSense</span>
+            </div>
+            <div id="serverBadge" class="badge badge-disconnected">
+                <span class="badge-dot"></span>
+                <span id="serverText">Disconnected</span>
+            </div>
+        </div>
+
+        <!-- Meeting Status -->
+        <div class="status-section">
+            <div id="meetingIcon" class="meeting-icon">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" opacity="0.3"/>
+                    <text x="20" y="25" text-anchor="middle" font-size="18">📡</text>
+                </svg>
+            </div>
+            <div id="statusTitle" class="status-title">No Meeting Detected</div>
+            <div id="statusDetail" class="status-detail">
+                Open Google Meet, Zoom, or Teams to start monitoring
+            </div>
+        </div>
+
+        <!-- Meeting Info (shown when in meeting) -->
+        <div id="meetingInfo" class="meeting-info" style="display: none;">
+            <div class="info-row">
+                <span class="info-label">Platform</span>
+                <span id="platformName" class="info-value">—</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Duration</span>
+                <span id="meetingDuration" class="info-value">00:00</span>
+            </div>
+        </div>
+
+        <!-- Supported Platforms -->
+        <div class="platforms-section">
+            <div class="platforms-title">Supported Platforms</div>
+            <div class="platforms-list">
+                <div class="platform-item">
+                    <span class="platform-dot" style="background: #22c55e;"></span>
+                    Google Meet
+                </div>
+                <div class="platform-item">
+                    <span class="platform-dot" style="background: #2d8cff;"></span>
+                    Zoom
+                </div>
+                <div class="platform-item">
+                    <span class="platform-dot" style="background: #7b83eb;"></span>
+                    Microsoft Teams
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="popup-footer">
+            <a href="http://localhost:8000/dashboard" target="_blank" class="dashboard-link">
+                Open Dashboard →
+            </a>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+/* ================================================================
+   EmotionSense Dashboard — Custom Styles
+   Extends Bootstrap 5.3 dark theme with premium aesthetics
+   ================================================================ */
+
+/* ── Base ─────────────────────────────────────────────────────── */
+:root {
+    --es-accent: #6366f1;          /* indigo accent */
+    --es-accent-soft: rgba(99, 102, 241, 0.15);
+    --es-success: #22c55e;
+    --es-warning: #f59e0b;
+    --es-danger: #ef4444;
+    --es-info: #06b6d4;
+    --es-radius: 0.75rem;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #0f1117;
+    color: #e2e8f0;
+    min-height: 100vh;
+}
+
+/* ── Navbar ───────────────────────────────────────────────────── */
+.navbar {
+    backdrop-filter: blur(12px);
+    background-color: rgba(15, 17, 23, 0.85) !important;
+}
+
+.brand-icon {
+    font-size: 1.5rem;
+}
+
+/* ── Cards ────────────────────────────────────────────────────── */
+.card {
+    background-color: #161b22;
+    border-radius: var(--es-radius);
+    transition: box-shadow 0.3s ease, transform 0.2s ease;
+}
+
+.card:hover {
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3) !important;
+}
+
+.card-header {
+    border-radius: var(--es-radius) var(--es-radius) 0 0 !important;
+}
+
+/* ── Unified Emotion Hero Card ────────────────────────────────── */
+.unified-card {
+    background: linear-gradient(135deg, #1a1f2e 0%, #161b22 100%);
+    border: 1px solid rgba(99, 102, 241, 0.15) !important;
+    position: relative;
+    overflow: hidden;
+}
+
+.unified-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at center, rgba(99, 102, 241, 0.06) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.unified-card .display-1 {
+    filter: drop-shadow(0 0 12px rgba(99, 102, 241, 0.3));
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.unified-card:hover .display-1 {
+    transform: scale(1.1);
+}
+
+/* ── Modality Cards ───────────────────────────────────────────── */
+.modality-card {
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    transition: border-color 0.3s ease, transform 0.2s ease;
+}
+
+.modality-card:hover {
+    border-color: rgba(99, 102, 241, 0.25) !important;
+    transform: translateY(-2px);
+}
+
+.modality-icon {
+    font-size: 1.75rem;
+    opacity: 0.7;
+}
+
+/* ── Progress bars ────────────────────────────────────────────── */
+.progress {
+    background-color: rgba(255, 255, 255, 0.06);
+    border-radius: 50px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    border-radius: 50px;
+    transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Emotion-specific unified bar colors */
+.progress-bar.emotion-engaged   { background: linear-gradient(90deg, #22c55e, #16a34a); }
+.progress-bar.emotion-neutral   { background: linear-gradient(90deg, #64748b, #475569); }
+.progress-bar.emotion-confused  { background: linear-gradient(90deg, #f59e0b, #d97706); }
+.progress-bar.emotion-bored     { background: linear-gradient(90deg, #06b6d4, #0891b2); }
+.progress-bar.emotion-frustrated{ background: linear-gradient(90deg, #ef4444, #dc2626); }
+
+/* ── Detail Metric Block ──────────────────────────────────────── */
+.detail-metric {
+    padding: 0.75rem 1rem;
+    background-color: rgba(255, 255, 255, 0.03);
+    border-radius: 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+/* ── Gaze Direction Visual ────────────────────────────────────── */
+.gaze-visual {
+    width: 160px;
+}
+
+.gaze-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    gap: 4px;
+}
+
+.gaze-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 0.5rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 1.1rem;
+    color: rgba(255, 255, 255, 0.3);
+    transition: all 0.3s ease;
+}
+
+/* Position cells in the grid */
+.gaze-cell[data-dir="up"]     { grid-column: 2; grid-row: 1; }
+.gaze-cell[data-dir="left"]   { grid-column: 1; grid-row: 2; }
+.gaze-cell[data-dir="center"] { grid-column: 2; grid-row: 2; }
+.gaze-cell[data-dir="right"]  { grid-column: 3; grid-row: 2; }
+.gaze-cell[data-dir="down"]   { grid-column: 2; grid-row: 3; }
+
+.gaze-cell.active {
+    background: var(--es-accent-soft);
+    border-color: var(--es-accent);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(99, 102, 241, 0.3);
+}
+
+/* ── Meeting Status Card ──────────────────────────────────────── */
+.meeting-card {
+    background: linear-gradient(135deg, #1a1f2e 0%, #161b22 100%);
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-left: 3px solid var(--es-success) !important;
+    position: relative;
+    overflow: hidden;
+}
+
+.meeting-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 200px;
+    height: 100%;
+    background: radial-gradient(circle at right center, rgba(34, 197, 94, 0.04) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.meeting-platform-icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    color: var(--es-success);
+    transition: all 0.3s ease;
+}
+
+.meeting-live-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--es-success);
+    margin-right: 4px;
+    animation: pulse-dot 1.5s ease-in-out infinite;
+}
+
+/* ── Enhanced Transcript Feed ─────────────────────────────────── */
+.transcript-feed-enhanced {
+    max-height: 280px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 4px 0;
+}
+
+.transcript-segment {
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    transition: background 0.2s ease;
+}
+
+.transcript-segment:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.transcript-segment:last-child {
+    border-color: rgba(99, 102, 241, 0.15);
+    background: rgba(99, 102, 241, 0.04);
+}
+
+.transcript-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+.transcript-time {
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.3);
+    font-variant-numeric: tabular-nums;
+}
+
+.transcript-emotion {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.transcript-text {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.75);
+    font-style: italic;
+    line-height: 1.5;
+    word-break: break-word;
+}
+
+.transcript-placeholder {
+    padding: 2rem 0;
+}
+
+/* ── Interim Speech (live recognition display) ────────────────── */
+.interim-speech {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    background: rgba(99, 102, 241, 0.06);
+    border: 1px dashed rgba(99, 102, 241, 0.2);
+    border-radius: 10px;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.6);
+    font-style: italic;
+    animation: fadeIn 0.2s ease;
+}
+
+.interim-speech i {
+    color: var(--es-accent);
+    animation: pulse-wave 1s ease-in-out infinite;
+}
+
+@keyframes pulse-wave {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Recording dot for mic status badge */
+.rec-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ef4444;
+    margin-right: 4px;
+    animation: pulse-dot 0.8s ease-in-out infinite;
+}
+
+/* ── Chart Container ──────────────────────────────────────────── */
+.chart-container canvas {
+    border-radius: 0.5rem;
+}
+
+/* ── Tracking Letter-Spacing ──────────────────────────────────── */
+.tracking-wide {
+    letter-spacing: 0.08em;
+}
+
+/* ── Badge Pulse for LIVE ─────────────────────────────────────── */
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+.navbar .badge.bg-success-subtle::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--es-success);
+    margin-right: 4px;
+    animation: pulse-dot 1.5s ease-in-out infinite;
+}
+
+/* ── Scrollbar Styling ────────────────────────────────────────── */
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+/* ── Responsive ───────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .unified-card .display-1 {
+        font-size: 3rem;
+    }
+    .gaze-cell {
+        width: 40px;
+        height: 40px;
+        font-size: 0.9rem;
+    }
+    .meeting-card .card-body {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px !important;
+    }
+    .meeting-card .text-end {
+        text-align: center !important;
+    }
+}
